@@ -1,32 +1,60 @@
-# ai-marketing-assistant
-A beginner-friendly marketing assistant project for content ideas and campaign planning.
-# AI Marketing Assistant 🚀
 
-An innovative digital marketing project designed to simplify content creation and campaign planning.
+# ✨ AI Marketing Assistant
 
-## About the Project
-AI Marketing Assistant is a web-based tool concept that helps marketers, content creators, and businesses generate creative marketing ideas.
+### Your Creative Marketing Partner
 
-## Key Features
+A responsive marketing toolkit designed to help creators, marketers and businesses organise their digital marketing activities.
+
+## 🚀 Live Demo
+
+https://onlyfunofficial77-code.github.io/ai-marketing-assistant/
+
+## 📌 Project Overview
+
+AI Marketing Assistant is a frontend-based marketing toolkit that brings multiple content and marketing utilities together in one dashboard.
+
+## 🛠️ Features
+
 - Social Media Caption Generator
-- Hashtag Suggestions
-- Content Ideas
-- Marketing Campaign Planning
-- Brand Promotion Ideas
+- Hashtag Generator
+- Content Idea Generator
+- Campaign Idea Generator
+- SEO Assistant
+- Ad Creative Assistant
+- Target Audience Planner
+- Content Planner
+- Content Calendar
+- Brand Kit
+- Prompt Library
+- Saved Projects
+- Workspace Analytics
 
-## Technologies Used
+## 💻 Technologies Used
+
 - HTML5
 - CSS3
 - JavaScript
+- Browser LocalStorage
+- GitHub Pages
 
-## Project Goals
-- Make digital marketing easier.
-- Improve content creation productivity.
-- Explore AI-powered marketing solutions.
-- Build a simple and user-friendly experience.
+## 📱 Responsive Design
 
-## Project Status
-Currently in Development.
+Designed to work across desktop, tablet and mobile devices.
 
-## Developer
-Created as a personal learning and portfolio project.
+## ⚙️ Current Project Status
+
+Frontend prototype with JavaScript-based template generation and browser-based data storage.
+
+External AI API integration and backend functionality are planned for future development.
+
+## 🎯 Project Objective
+
+To create a simple and accessible marketing workspace that combines essential digital marketing tools in one place.
+
+## 👨‍💻 Developer
+
+Soumyadeep Das
+
+## 🌐 Live Website
+
+[Open AI Marketing Assistant](https://onlyfunofficial77-code.github.io/ai-marketing-assistant/)
