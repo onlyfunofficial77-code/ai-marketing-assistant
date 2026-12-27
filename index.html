@@ -4,32 +4,148 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Marketing Assistant</title>
+    <title>Marketing Studio | AI Marketing Assistant</title>
+    <meta name="description" content="Your all-in-one digital marketing workspace for creative content, campaigns and SEO ideas.">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <header>
-        <h2>AI Marketing Assistant</h2>
-        <p>Your Creative Marketing Partner</p>
-    </header>
+<div class="app-layout">
 
-    <main class="container">
-        <h1>Grow Your Brand with Smart Ideas</h1>
-        <p>Generate creative marketing ideas for your business.</p>
-
-        <div class="tool-card">
-            <h2>Social Media Caption Generator</h2>
-            <input type="text" id="topic" placeholder="Enter your topic or brand name">
-            <button onclick="generateCaption()">Generate Caption</button>
-            <div id="result"></div>
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">M</div>
+            <span>Marketing Studio</span>
         </div>
+
+        <p class="menu-label">WORKSPACE</p>
+
+        <nav>
+            <a href="#" class="nav-link active">▦ Dashboard</a>
+            <a href="#tools" class="nav-link">✦ AI Tools</a>
+            <a href="#tools" class="nav-link">✎ Content Studio</a>
+            <a href="#tools" class="nav-link">◈ Campaign Studio</a>
+            <a href="#tools" class="nav-link">⌕ SEO Assistant</a>
+        </nav>
+
+        <p class="menu-label">MANAGEMENT</p>
+
+        <nav>
+            <a href="#tools" class="nav-link">▤ Content Planner</a>
+            <a href="#tools" class="nav-link">♡ Brand Kit</a>
+            <a href="#tools" class="nav-link">◷ Saved Projects</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>CREATED WITH CREATIVITY</p>
+            <span>AI Marketing Assistant</span>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">YOUR CREATIVE WORKSPACE</span>
+                <h2>Dashboard</h2>
+            </div>
+            <div class="profile">SD</div>
+        </header>
+
+        <section class="welcome">
+            <div>
+                <span class="welcome-tag">✦ YOUR AI MARKETING PARTNER</span>
+                <h1>Turn Ideas Into<br><span>Marketing Magic.</span></h1>
+                <p>Create content, explore campaigns and grow your brand — all in one place.</p>
+                <a href="#tools" class="primary-btn">Explore AI Tools →</a>
+            </div>
+            <div class="hero-art">
+                <div class="hero-circle">✦</div>
+                <div class="floating-card">✧ Creative Ideas</div>
+                <div class="floating-card second">♡ Brand Growth</div>
+            </div>
+        </section>
+
+        <section class="section-heading" id="tools">
+            <div>
+                <span class="eyebrow">EXPLORE YOUR WORKSPACE</span>
+                <h2>Your Marketing Toolkit</h2>
+                <p>Everything you need to create and plan better content.</p>
+            </div>
+        </section>
+
+        <section class="tool-grid">
+
+            <a href="#caption-tool" class="tool-card">
+                <div class="tool-icon lavender">✎</div>
+                <h3>Caption Generator</h3>
+                <p>Create engaging social media captions for your brand.</p>
+                <span>Explore Tool →</span>
+            </a>
+
+            <a href="#hashtag-tool" class="tool-card">
+                <div class="tool-icon green">#</div>
+                <h3>Hashtag Generator</h3>
+                <p>Discover relevant hashtags for social media.</p>
+                <span>Explore Tool →</span>
+            </a>
+
+            <a href="#campaign-tool" class="tool-card">
+                <div class="tool-icon yellow">✦</div>
+                <h3>Campaign Ideas</h3>
+                <p>Explore creative brand promotion concepts.</p>
+                <span>Explore Tool →</span>
+            </a>
+
+            <a href="#content-tool" class="tool-card">
+                <div class="tool-icon pink">▤</div>
+                <h3>Content Ideas</h3>
+                <p>Find fresh ideas for posts, reels and videos.</p>
+                <span>Explore Tool →</span>
+            </a>
+
+            <a href="#seo-tool" class="tool-card">
+                <div class="tool-icon blue">⌕</div>
+                <h3>SEO Assistant</h3>
+                <p>Generate keyword and website content ideas.</p>
+                <span>Explore Tool →</span>
+            </a>
+
+            <a href="#planner-tool" class="tool-card">
+                <div class="tool-icon peach">◷</div>
+                <h3>Content Planner</h3>
+                <p>Organize your upcoming social media content.</p>
+                <span>Explore Tool →</span>
+            </a>
+
+        </section>
+
+        <section class="section-heading">
+            <div>
+                <span class="eyebrow">START CREATING</span>
+                <h2>Quick Workspace</h2>
+            </div>
+        </section>
+
+        <section class="generator" id="caption-tool">
+            <span class="welcome-tag">✦ CONTENT STUDIO</span>
+            <h2>Social Media Caption Generator</h2>
+            <p>Give your brand a voice with creative caption ideas.</p>
+
+            <input type="text" id="topic" placeholder="Enter your brand or topic...">
+
+            <button onclick="generateCaption()">Generate Caption →</button>
+
+            <div id="result"></div>
+        </section>
+
+        <footer>
+            <p>Marketing Studio © 2026 | Built with creativity & technology.</p>
+        </footer>
+
     </main>
+</div>
 
-    <footer>
-        <p>AI Marketing Assistant | Personal Project</p>
-    </footer>
-
-    <script src="script.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
