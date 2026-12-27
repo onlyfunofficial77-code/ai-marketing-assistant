@@ -1,469 +1,446 @@
 
-/* =====================================
-   AI MARKETING ASSISTANT
-   Marketing Studio - Main JavaScript
-===================================== */
+/* ==========================================
+   MARKETING STUDIO - COMPLETE TOOL ENGINE
+========================================== */
 
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-const escapeHTML = (value) =>
-  String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#39;"
-  })[char]);
+function getData(key, fallback = []) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
 
-function randomItem(items) {
-  return items[Math.floor(Math.random() * items.length)];
+function saveData(key, data) {
+  localStorage.setItem(key, JSON.stringify(data));
 }
 
 function copyText(text) {
-  if (!text) return;
-  navigator.clipboard.writeText(text)
-    .then(() => alert("Copied successfully!"))
-    .catch(() => alert("Please copy the text manually."));
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text)
+      .then(() => alert("Copied successfully!"))
+      .catch(() => prompt("Copy your result:", text));
+  } else {
+    prompt("Copy your result:", text);
+  }
 }
 
-function showResult(id, heading, content) {
+function displayResult(id, title, content) {
   const box = $(id);
   if (!box) return;
 
-  box.innerHTML = `
-    <h3>${escapeHTML(heading)}</h3>
-    <p id="${id}-text">${escapeHTML(content)}</p>
-    <button class="primary-btn" onclick="copyText(document.getElementById('${id}-text').innerText)">
-      Copy Result
-    </button>
-  `;
+  box.innerHTML = "";
+
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = content;
+
+  const button = document.createElement("button");
+  button.className = "primary-btn";
+  button.textContent = "Copy Result";
+  button.onclick = () => copyText(content);
+
+  box.append(heading, paragraph, button);
 }
 
-/* Create missing tools automatically */
+/* TOOL CONFIGURATION */
 
-const tools = [
-  {
-    id: "hashtag-tool",
-    title: "Hashtag Generator",
-    description: "Create relevant hashtags for your brand and social media posts.",
-    label: "Brand or Topic",
-    placeholder: "e.g. boAt, Fashion, Food",
-    button: "Generate Hashtags",
-    type: "hashtag"
-  },
-  {
-    id: "campaign-tool",
-    title: "Campaign Idea Generator",
-    description: "Discover creative marketing campaign concepts for your brand.",
-    label: "Brand or Product",
-    placeholder: "e.g. boAt, Mio Amore",
-    button: "Generate Campaign",
-    type: "campaign"
-  },
-  {
-    id: "content-tool",
-    title: "Content Idea Generator",
-    description: "Find creative ideas for Instagram posts, reels and videos.",
-    label: "Your Niche or Topic",
-    placeholder: "e.g. Digital Marketing, Travel",
-    button: "Generate Ideas",
-    type: "content"
-  },
-  {
-    id: "seo-tool",
-    title: "SEO Assistant",
-    description: "Get keyword ideas, SEO titles and meta descriptions.",
-    label: "Website or Topic",
-    placeholder: "e.g. Digital Marketing Agency",
-    button: "Generate SEO Ideas",
-    type: "seo"
-  },
-  {
-    id: "planner-tool",
-    title: "Content Planner",
-    description: "Plan and save your upcoming social media content.",
-    label: "Content to Schedule",
-    placeholder: "e.g. Instagram product launch post",
-    button: "Save to Planner",
-    type: "planner"
-  },
-  {
-    id: "ad-tool",
-    title: "Ad Creative Assistant",
-    description: "Create advertising headlines and promotional copy.",
-    label: "Product or Brand",
-    placeholder: "Enter your product name",
-    button: "Create Ad Copy",
-    type: "ad"
-  },
-  {
-    id: "audience-tool",
-    title: "Target Audience Planner",
-    description: "Explore potential customer groups for your brand.",
-    label: "Product or Service",
-    placeholder: "e.g. Online fashion store",
-    button: "Find Audience",
-    type: "audience"
-  },
-  {
-    id: "brand-tool",
-    title: "Brand Kit",
-    description: "Save your brand name, personality and colour preferences.",
-    label: "Brand Name",
-    placeholder: "Enter your brand name",
-    button: "Save Brand Kit",
-    type: "brand"
-  },
-  {
-    id: "calendar-tool",
-    title: "Content Calendar",
-    description: "Save content ideas with their planned publishing dates.",
-    label: "Content Title",
-    placeholder: "Enter post or reel title",
-    button: "Add to Calendar",
-    type: "calendar"
-  },
-  {
-    id: "prompt-tool",
-    title: "Prompt Library",
-    description: "Explore ready-to-use prompts for marketing tasks.",
-    label: "Choose a Prompt Category",
-    placeholder: "e.g. Social Media",
-    button: "Get Prompt",
-    type: "prompt"
-  },
-  {
-    id: "saved-tool",
-    title: "Saved Projects",
-    description: "View your saved content and marketing ideas.",
-    label: "Saved Workspace",
-    placeholder: "Your saved projects",
-    button: "View Saved Projects",
-    type: "saved"
-  },
-  {
-    id: "analytics-tool",
-    title: "Analytics Dashboard",
-    description: "View a simple overview of your workspace activity.",
-    label: "Workspace Overview",
-    placeholder: "Your activity",
-    button: "Refresh Analytics",
-    type: "analytics"
-  }
+const marketingTools = [
+  ["hashtag", "Hashtag Generator", "Create relevant social media hashtags.", "Brand or topic", "hashtag-tool"],
+  ["content", "Content Idea Generator", "Discover creative post and reel ideas.", "Your niche or topic", "content-tool"],
+  ["campaign", "Campaign Idea Generator", "Build creative brand campaigns.", "Brand or product", "campaign-tool"],
+  ["seo", "SEO Assistant", "Explore keyword and SEO suggestions.", "Website or topic", "seo-tool"],
+  ["planner", "Content Planner", "Organise your upcoming content.", "Content title", "planner-tool"],
+  ["ad", "Ad Creative Assistant", "Create promotional advertising copy.", "Product or brand", "ad-tool"],
+  ["audience", "Target Audience Planner", "Explore potential customer groups.", "Product or service", "audience-tool"],
+  ["brand", "Brand Kit", "Save your brand identity.", "Brand name", "brand-tool"],
+  ["calendar", "Content Calendar", "Schedule your content.", "Content title", "calendar-tool"],
+  ["prompt", "Prompt Library", "Explore marketing prompts.", "Prompt category", "prompt-tool"],
+  ["saved", "Saved Projects", "View your saved workspace.", "Workspace", "saved-tool"],
+  ["analytics", "Analytics Dashboard", "See your workspace activity.", "Overview", "analytics-tool"]
 ];
 
-function createToolSections() {
+/* CREATE ALL TOOL SECTIONS */
+
+function createAllTools() {
   const main = document.querySelector(".main-content");
-  if (!main) return;
+  const footer = main?.querySelector("footer");
 
-  const footer = main.querySelector("footer");
+  if (!main || !footer) return;
 
-  tools.forEach(tool => {
-    if ($(tool.id)) return;
+  const container = document.createElement("div");
+  container.id = "all-marketing-tools";
 
+  marketingTools.forEach(([type, title, description, label, id]) => {
     const section = document.createElement("section");
     section.className = "generator extra-tool";
-    section.id = tool.id;
+    section.id = id;
 
     section.innerHTML = `
-      <span class="welcome-tag">✦ MARKETING STUDIO</span>
-      <h2>${tool.title}</h2>
-      <p>${tool.description}</p>
-      <label>${tool.label}</label>
-      <input type="text" id="${tool.type}-input"
-        placeholder="${tool.placeholder}">
-      ${tool.type === "calendar" ? `
-        <label for="calendar-date">Publishing Date</label>
-        <input type="date" id="calendar-date">
+      <span class="welcome-tag">MARKETING STUDIO</span>
+      <h2>${title}</h2>
+      <p>${description}</p>
+      <label for="${type}-input">${label}</label>
+      <input id="${type}-input" type="text"
+        placeholder="Enter ${label.toLowerCase()}...">
+
+      ${type === "calendar" ? `
+        <label for="calendar-date">Publishing date</label>
+        <input id="calendar-date" type="date">
       ` : ""}
-      <button class="primary-btn" onclick="runTool('${tool.type}')">
-        ${tool.button} →
+
+      <button class="primary-btn" id="${type}-button">
+        Generate / Save →
       </button>
-      <div id="${tool.type}-result" class="tool-result"></div>
+      <div id="${type}-result" class="tool-result"></div>
     `;
 
-    main.insertBefore(section, footer);
+    container.appendChild(section);
   });
 
-  const style = document.createElement("style");
-  style.textContent = `
-    .extra-tool { margin-top: 25px; scroll-margin-top: 25px; }
-    .extra-tool input { display:block; width:100%; padding:13px;
-      margin:10px 0 15px; border:1px solid #e6e4ef;
-      border-radius:10px; outline:none; }
-    .extra-tool input:focus { border-color:#7967e8; }
-    .tool-result { margin-top:18px; line-height:1.8; }
-    .tool-result h3 { margin-bottom:10px; }
-    .tool-result p { white-space:pre-wrap; margin-bottom:12px; }
-    .tool-result button { margin-top:10px; }
-    .extra-tool { scroll-margin-top:30px; }
-  `;
-  document.head.appendChild(style);
+  main.insertBefore(container, footer);
+
+  marketingTools.forEach(([type]) => {
+    $(`${type}-button`).addEventListener("click", () => {
+      runMarketingTool(type);
+    });
+  });
 }
 
-/* Caption Generator */
+/* CAPTION GENERATOR */
 
 function generateCaption() {
   const topic = $("topic")?.value.trim();
+
   if (!topic) {
-    showResult("result", "Required", "Please enter a brand or topic first.");
+    displayResult("result", "Required", "Please enter a brand or topic.");
     return;
   }
 
   const captions = [
     `Discover something extraordinary with ${topic}! Make every moment count. ✨`,
-    `Your style. Your story. Your ${topic}. Be bold, be creative! 🚀`,
-    `It's time to experience something fresh with ${topic}! 💜`,
-    `Big ideas, great experiences and unforgettable moments. That's ${topic}! 🌟`,
-    `Make your everyday moments more exciting with ${topic}! 🔥`
+    `Your style. Your story. Your ${topic}. Be bold and creative! 🚀`,
+    `Something exciting is waiting for you. Experience ${topic}! 🌟`,
+    `Make everyday moments special with ${topic}! 💜`,
+    `Think different. Create more. Discover ${topic}! 🔥`
   ];
 
-  showResult("result", "Your Generated Caption",
-    randomItem(captions));
+  displayResult("result", "Your Generated Caption",
+    captions[Math.floor(Math.random() * captions.length)]);
 }
 
-/* Main Tool Engine */
+/* TOOL GENERATION ENGINE */
 
-function runTool(type) {
+function runMarketingTool(type) {
   const input = $(`${type}-input`);
   const value = input?.value.trim();
 
-  if (["hashtag", "campaign", "content", "seo", "ad", "audience", "brand", "calendar"].includes(type) && !value) {
-    showResult(`${type}-result`, "Required",
-      "Please enter a topic or brand name first.");
+  const needsInput = !["saved", "analytics", "prompt"].includes(type);
+
+  if (needsInput && !value) {
+    displayResult(`${type}-result`, "Enter a Topic",
+      "Please enter the required information first.");
     return;
   }
 
-  let output = "";
+  let result = "";
 
   switch (type) {
 
-    case "hashtag":
-      output = [
-        `#${value.replace(/\s+/g, "")}`,
-        "#Trending", "#Explore", "#BrandLove",
-        "#Inspiration", "#CreativeContent",
+    case "hashtag": {
+      const clean = value.replace(/[^a-zA-Z0-9]/g, "");
+      result = [
+        `#${clean}`, "#Trending", "#Explore",
+        "#BrandLove", "#CreativeContent",
         "#SocialMedia", "#DigitalMarketing",
-        "#Discover", "#ContentCreator",
-        "#MarketingStrategy", "#Growth"
+        "#Inspiration", "#Discover", "#Growth",
+        "#ContentCreator", "#Marketing"
       ].join(" ");
+      break;
+    }
+
+    case "content":
+      result = `CONTENT IDEAS FOR ${value.toUpperCase()}
+
+1. Educational carousel: 5 things to know about ${value}.
+2. Instagram Reel: A quick introduction.
+3. Behind the scenes: Show your process.
+4. Myth vs Fact: Share interesting facts.
+5. Audience Poll: Ask an engaging question.
+6. Tips and Tricks: Share useful advice.
+7. Before and After: Show a transformation.
+8. Brand Story: Tell your audience your story.
+9. Customer Experience: Share a testimonial.
+10. Trending Topic: Connect your brand with a trend.`;
       break;
 
     case "campaign":
-      output = `CAMPAIGN CONCEPT: ${value} — Make It Memorable
+      result = `CAMPAIGN PLAN: ${value}
 
-Campaign Theme: "Experience More with ${value}"
+Campaign Theme: Experience More with ${value}
 
-Objective: Increase brand awareness and audience engagement.
+Objective:
+Increase brand awareness and engagement.
 
-Creative Idea:
-Create a short video campaign showing how ${value} fits into everyday life.
-
-Content Ideas:
-1. A creative Instagram Reel.
-2. A customer experience post.
-3. An interactive Story poll.
+Creative Concepts:
+1. A short-form video campaign.
+2. An interactive Instagram Story.
+3. A customer experience post.
 4. A user-generated content challenge.
+5. A product showcase carousel.
 
-Call to Action: Discover, Experience and Share!
+Platforms:
+Instagram, Facebook and YouTube.
 
-Suggested Platforms: Instagram, Facebook and YouTube.`;
-      break;
+CTA: Discover More. Experience More.
 
-    case "content":
-      output = `CONTENT IDEAS FOR ${value.toUpperCase()}
-
-1. Educational carousel: 5 things people should know about ${value}.
-2. Instagram Reel: A quick introduction to ${value}.
-3. Behind the scenes: Show the creative process.
-4. Myth vs Fact: Share interesting facts.
-5. Story Poll: Ask your audience a question.
-6. Tips & Tricks: Share useful advice.
-7. Before & After: Show a transformation.
-8. Brand Story: Explain what makes ${value} special.`;
+Success Metrics:
+Reach, engagement, clicks and conversions.`;
       break;
 
     case "seo":
-      output = `SEO STARTER PLAN FOR ${value}
+      result = `SEO STARTER PLAN: ${value}
 
-Primary Keyword: ${value}
-Suggested Long-tail Keywords:
+Suggested Keyword Ideas:
 1. Best ${value}
 2. ${value} services
-3. ${value} near me
-4. How to choose ${value}
+3. ${value} online
+4. ${value} solutions
+5. How to choose ${value}
 
 SEO Title:
-Discover ${value} | Services, Ideas & Solutions
+${value} | Ideas, Services and Solutions
 
 Meta Description:
-Explore ${value} and discover useful information, services and solutions. Find the right option for your needs.
+Explore ${value} and discover useful information, ideas and solutions.
 
-Suggestions:
-- Use your primary keyword naturally.
-- Add descriptive headings.
-- Write helpful original content.
-- Optimise image alt text.
-- Add relevant internal links.
+SEO Checklist:
+- Use a clear page title.
+- Write a useful meta description.
+- Organise H1, H2 and H3 headings.
+- Add descriptive image alt text.
+- Include relevant internal links.
+- Create helpful original content.
 
-Note: These are starter suggestions, not live keyword research.`;
+Note: These are sample suggestions, not live keyword research.`;
       break;
 
+    case "planner": {
+      const items = getData("marketingPlanner");
+      items.push({
+        title: value,
+        created: new Date().toLocaleDateString()
+      });
+      saveData("marketingPlanner", items);
+
+      result = `Content saved successfully!
+
+Content: ${value}
+Saved on: ${new Date().toLocaleDateString()}
+Total planned items: ${items.length}`;
+      break;
+    }
+
     case "ad":
-      output = `AD CREATIVE CONCEPT FOR ${value}
+      result = `AD CREATIVE: ${value}
 
-Headline: Make Every Moment Count!
+Headline:
+Make Every Moment Count!
 
-Primary Text:
+Primary Ad Copy:
 Looking for something special? Discover ${value} and experience something new.
 
 Creative Direction:
-- Use a clean and premium visual.
-- Highlight the product's main benefit.
-- Keep the headline short.
-- Use a strong product photograph.
+- Premium product visual.
+- Strong headline.
+- Clean typography.
+- Highlight the main benefit.
+- Include a clear call to action.
 
-CTA: Discover More
+CTA: Discover More.
 
-Suggested Format: Instagram Feed Ad / Story Ad.`;
+Suggested Formats:
+Instagram Feed, Story and Reel Ads.`;
       break;
 
     case "audience":
-      output = `TARGET AUDIENCE IDEAS FOR ${value}
+      result = `AUDIENCE RESEARCH: ${value}
 
-Potential Audience:
-- People interested in ${value}.
-- Young adults and working professionals.
-- Relevant hobby and lifestyle communities.
+Potential Audience Groups:
+1. People interested in ${value}.
+2. Young adults and professionals.
+3. Relevant hobby communities.
+4. Existing customers.
+5. People researching similar products.
 
-Audience Research:
-1. Understand customer needs.
-2. Identify common problems.
-3. Explore purchasing behaviour.
-4. Research competitor audiences.
-5. Test different content and ad creatives.
+Research Checklist:
+- Customer needs.
+- Age and location.
+- Interests and lifestyle.
+- Buying behaviour.
+- Competitor audience.
 
-Note: These are initial hypotheses, not verified audience data.`;
+Note: These are audience hypotheses, not verified customer data.`;
       break;
 
     case "brand": {
       const brand = {
         name: value,
-        savedAt: new Date().toLocaleDateString()
+        date: new Date().toLocaleDateString()
       };
-      localStorage.setItem("marketingBrand", JSON.stringify(brand));
-      output = `Brand Kit Saved!
+
+      saveData("marketingBrand", brand);
+
+      result = `BRAND KIT SAVED!
 
 Brand Name: ${value}
-Brand Profile: Created
-Workspace: Marketing Studio
+Created: ${brand.date}
+Status: Saved successfully.
 
-Your brand information is saved in this browser.`;
+Your brand profile is stored in this browser.`;
       break;
     }
 
     case "calendar": {
       const date = $("calendar-date")?.value;
+
       if (!date) {
-        showResult("calendar-result", "Select a Date",
-          "Please choose a publishing date.");
+        displayResult("calendar-result", "Select a Date",
+          "Please select a publishing date.");
         return;
       }
 
-      const items = JSON.parse(
-        localStorage.getItem("marketingCalendar") || "[]"
-      );
+      const events = getData("marketingCalendar");
+      events.push({ title: value, date });
+      saveData("marketingCalendar", events);
 
-      items.push({ title: value, date });
-      localStorage.setItem("marketingCalendar", JSON.stringify(items));
-
-      output = `Content successfully added!
+      result = `CONTENT SCHEDULED!
 
 Title: ${value}
 Publishing Date: ${date}
-
-You can view your saved content calendar below.`;
+Total scheduled posts: ${events.length}`;
       break;
     }
 
     case "prompt": {
       const prompts = [
-        "Create 10 engaging Instagram captions for a modern lifestyle brand. Include hooks and calls to action.",
-        "Develop a 7-day social media content calendar for a growing business.",
-        "Create a creative brand awareness campaign for a new product launch.",
-        "Write an SEO-friendly blog outline with headings and keyword ideas.",
-        "Develop 5 Instagram Reel concepts for a digital marketing brand."
+        "Create 10 engaging Instagram captions for a lifestyle brand.",
+        "Develop a 7-day social media content calendar.",
+        "Create a brand awareness campaign for a new product.",
+        "Write an SEO-friendly blog outline with keyword ideas.",
+        "Generate 5 creative Instagram Reel concepts.",
+        "Create a customer persona for a digital marketing agency."
       ];
-      output = randomItem(prompts);
+
+      result = prompts[Math.floor(Math.random() * prompts.length)];
       break;
     }
 
     case "saved": {
-      const brand = JSON.parse(localStorage.getItem("marketingBrand") || "null");
-      const calendar = JSON.parse(localStorage.getItem("marketingCalendar") || "[]");
+      const brand = getData("marketingBrand", null);
+      const planner = getData("marketingPlanner");
+      const events = getData("marketingCalendar");
 
-      output = `YOUR SAVED WORKSPACE
+      result = `YOUR SAVED WORKSPACE
 
-Brand: ${brand ? brand.name : "No brand saved yet"}
+Brand: ${brand?.name || "No brand saved"}
 
-Scheduled Content:
-${calendar.length
-  ? calendar.map(item => `${item.date} — ${item.title}`).join("\n")
-  : "No scheduled content yet."}
+Planned Content:
+${planner.length
+  ? planner.map(x => "• " + x.title).join("\n")
+  : "No content saved yet."}
 
-Saved data is stored in this browser.`;
+Calendar:
+${events.length
+  ? events.map(x => `${x.date} — ${x.title}`).join("\n")
+  : "No calendar events yet."}`;
       break;
     }
 
     case "analytics": {
-      const calendar = JSON.parse(localStorage.getItem("marketingCalendar") || "[]");
-      const brand = JSON.parse(localStorage.getItem("marketingBrand") || "null");
+      const planner = getData("marketingPlanner");
+      const events = getData("marketingCalendar");
+      const brand = getData("marketingBrand", null);
 
-      output = `WORKSPACE OVERVIEW
+      result = `WORKSPACE ANALYTICS
 
-Brand Profiles: ${brand ? 1 : 0}
-Scheduled Content: ${calendar.length}
-Available Marketing Tools: ${tools.length + 1}
-Workspace Status: Active
+Saved Brand Profiles: ${brand ? 1 : 0}
+Planned Content Items: ${planner.length}
+Scheduled Posts: ${events.length}
+Available Marketing Tools: ${marketingTools.length + 1}
 
-Note: These are workspace activity counts, not actual social media performance metrics.`;
+Status: Workspace Active
+
+Note: These are workspace activity counts, not live social media analytics.`;
       break;
     }
   }
 
-  showResult(`${type}-result`, "Your Result", output);
+  displayResult(`${type}-result`, "Your Result", result);
 }
 
-/* Navigation */
+/* NAVIGATION */
 
 function setupNavigation() {
-  const links = document.querySelectorAll(".nav-link");
-
-  links.forEach(link => {
+  document.querySelectorAll(".nav-link").forEach(link => {
     link.addEventListener("click", event => {
       const text = link.textContent.toLowerCase();
-      let target = "tools";
 
-      if (text.includes("dashboard")) target = "tools";
-      else if (text.includes("seo")) target = "seo-tool";
-      else if (text.includes("planner")) target = "planner-tool";
-      else if (text.includes("brand")) target = "brand-tool";
-      else if (text.includes("saved")) target = "saved-tool";
-      else if (text.includes("campaign")) target = "campaign-tool";
-      else if (text.includes("content")) target = "content-tool";
+      const routes = [
+        ["seo", "seo-tool"],
+        ["planner", "planner-tool"],
+        ["brand", "brand-tool"],
+        ["saved", "saved-tool"],
+        ["campaign", "campaign-tool"],
+        ["content", "content-tool"],
+        ["ai tools", "tools"],
+        ["dashboard", "tools"]
+      ];
 
+      const match = routes.find(([word]) => text.includes(word));
+      const target = match ? match[1] : "tools";
       const section = $(target);
+
       if (section) {
         event.preventDefault();
         section.scrollIntoView({ behavior: "smooth" });
       }
 
-      links.forEach(item => item.classList.remove("active"));
+      document.querySelectorAll(".nav-link").forEach(item => {
+        item.classList.remove("active");
+      });
+
       link.classList.add("active");
     });
   });
 }
 
-/* Initialize */
+/* START APPLICATION */
 
-document.addEventListener("DOMContentLoaded", () => {
-  createToolSections();
+function startMarketingStudio() {
+  if (window.marketingStudioStarted) return;
+  window.marketingStudioStarted = true;
+
+  createAllTools();
   setupNavigation();
-});
+
+  document.querySelectorAll(".tool-card").forEach(card => {
+    card.addEventListener("click", event => {
+      const target = document.querySelector(card.getAttribute("href"));
+      if (target) {
+        event.preventDefault();
+        target.scrollIntoView({ behavior: "smooth" });
+      }
+    });
+  });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", startMarketingStudio);
+} else {
+  startMarketingStudio();
+}
